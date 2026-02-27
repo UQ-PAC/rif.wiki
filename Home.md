@@ -16,7 +16,9 @@ A tool to uncover and resolve the effects of weak memory on an aarch64 binary ex
 
 - `bin/spec/`: files that manage the formal specification.
     - `spec_lang.ml`: the IR for the spec
+
         Constraints over pre- and post- states; (secret(x) ==> secret(x'))
+
         Functions from pre- to post- states; (x -> x' + 1)
     - `spec_parse.ml`: Angstrom parser for the spec language
     - `spec_analysis.ml`: Basic analysis for the spec. Not much happens here.
@@ -40,8 +42,9 @@ A tool to uncover and resolve the effects of weak memory on an aarch64 binary ex
 
 - `bin/reorderRules.dl` and `bin/datalog.ml`: files that interact with Datalog.
 
-`reorderRules.dl` define the memory model (when can instructions reorder) and `datalog.ml` has code to read and process those rules.
-Exposes `compute_reorderable_pairs : (basic blocks -> list of pair IDs)`.
+    `reorderRules.dl` define the memory model (when can instructions reorder) and `datalog.ml` has code to read and process those rules.
+
+    Exposes `compute_reorderable_pairs : (basic blocks -> list of pair IDs)`.
 
 - `bin/main.ml`: read command-line flags and call into everything else.
 
