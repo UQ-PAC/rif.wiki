@@ -1,7 +1,7 @@
 # rif
 A tool to uncover and resolve the effects of weak memory on an aarch64 binary executable.
 
-## Map
+# Map
 - `bin/lifter/`: files that manage the intake of a binary file
     - `lifter_ir.ml`: the IR & basic utilities.
         - `var` is a CPU register / program counter / stack pointer
