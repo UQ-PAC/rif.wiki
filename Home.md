@@ -1,7 +1,6 @@
-# rif
 A tool to uncover and resolve the effects of weak memory on an aarch64 binary executable.
 
-# Map
+# file map
 - `bin/lifter/`: files that manage the intake of a binary file
     - `lifter_ir.ml`: the IR & basic utilities.
         - `var` is a CPU register / program counter / stack pointer
@@ -38,7 +37,7 @@ A tool to uncover and resolve the effects of weak memory on an aarch64 binary ex
     - `solver_instruction.ml`: Turns ASLp semantics into a `state_function`
     - `solver_spec.ml`: Turns spec IR into either a `state_function` or `state_constraint`
     - `solver.ml`: Top-level.
-        Exposes `solve_all (... instruction * instruction list -> failure list)`. Filters possibly-reordered pairs down to specific conditions where reordering will fail.
+        Exposes `solve_all (... instruction * instruction list -> failure list)`. Filters possibly-rdered pairs down to specific conditions where reordering will fail.
 
 - `bin/reorderRules.dl` and `bin/datalog.ml`: files that interact with Datalog.
 

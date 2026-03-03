@@ -1,5 +1,3 @@
-# Approach
-
 The approach the rif tool takes is:
 
 - Import the binary and lift it. End with a CFG of basic-blocks for the specified function.
@@ -19,7 +17,7 @@ The approach the rif tool takes is:
 
     - For all the valid precondition combinations, now, perform the verification that out-of-order behaviour is a subset of in-order behaviour.
 
-## SyGuS
+# SyGuS
 SyGuS + skolemisation enables a particular approach to solving SMT problems like the ones we have here.
 
 In general, RIF problems are of the form "For all out-of-order prestates, there exists a way for the in-order execution to still get to the same post-state(s)". The exact formal phrasing is dependent on the context, language, etc. that you're working with.
