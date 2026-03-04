@@ -4,9 +4,45 @@ Managing the intake of a binary file.
 ### lifter_ir.ml
 The IR and basic utilities.
 
-- `var` is the type for "things that this instruction touches".
-- `instruction` is a list of read/written/loaded/stored `var`s, plus ASLp semantics, index information, and a LLVM-generated human-readable disassembly
-- `block` is a list of instructions with control-flow edges between them
+```ml
+type var = Register of string | PC | SP | PSTATE
+```
+The type for "Things that this instruction touches".
+Future improvement: this doesn't handle the stack-pointer well. This type should really be something like
+```ml
+type var = Add of var * int64 | Memory of var | Register of int | PC | SP | PSTATE
+```
+This would enable us to handle memory-at-SP+8 (a common pattern) as a single variable, without the current hacks we have to resort to.
+
+```ml
+type instruction = {
+  read : var list;
+  write : var list;
+  load : var list;
+  store : var list;
+  fence : bool;
+
+  semantics : ASLp stmt list;
+
+  readable : string;
+  block : string;
+  index : int;
+}
+```
+The type for one lifted instruction. Read/write/load/store are all for particular accesses of variables. In conjunction with the above suggested change to the `var` type, this could be condensed down to just read and write, with read of a `Memory` var being the "load"s and write of a `Memory` var being the stores.
+
+```ml
+type edge = Linear | Branch | Entry
+type block = {
+  name : string;
+  offset : int;
+  edges : (string * edge) list;
+  instructions : instruction (Map.s with type key = int).t;
+}
+type blocks = block (Map.s with type key = string).t;
+```
+The type for the control-flow-graph of the function under investigation. Blocks have edges to other blocks, a base64 uuid 'name', and an offset. The offset is useful for working out the absolute address of an instruction within the binary (for human-readable output).
+
 ### lifter_elf.ml
 GTIRB input. Reads through GTIRB files to find all basic blocks from the desired function.
 
