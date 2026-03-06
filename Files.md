@@ -46,8 +46,7 @@ The type for the control-flow-graph of the function under investigation. Blocks 
 ### lifter_elf.ml
 GTIRB input. Reads through GTIRB files to find all basic blocks from the desired function.
 
-Notably, the function-discovery is very overapproximate. A good improvement here would be to investigate how GDB, objdump, or other GNU tools perform their
-identification of what constitutes one function.
+Notably, the function-discovery is very overapproximate. A good improvement here would be to investigate how GDB, objdump, or other GNU tools perform their identification of what constitutes one function.
 ### lifter_disassembly.ml
 Takes GTIRB code blocks and feeds them to ASLp. Outputs types from lifter_ir.
 
