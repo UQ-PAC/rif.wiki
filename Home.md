@@ -25,6 +25,59 @@ SyGuS + skolemisation enables a particular approach to solving SMT problems like
 
 In general, RIF problems are of the form "For all out-of-order prestates, there exists a way for the in-order execution to still get to the same post-state(s)". The exact formal phrasing is dependent on the context, language, etc. that you're working with.
 
-Skolemisation lets us express this as "There exists a function F, such that for all out-of-order prestates, the in-order execution gets to the same post-state(s) using F".
+Skolemisation lets us express this as "There exists a function F, such that for all out-of-order prestates, the in-order execution gets to the same post-state(s), and F(state) represents the middle-state it goes via".
 
 Now, we can use SyGuS to actually request that the solver invent the function F. In most cases, doing this (with SyGuS) will be easier than attempting to see if an SMT tool will deal with a "Forall a, Exists b" problem.
+
+# Problems
+- Spec language is hard to define on a per-instruction level. Reorder read with "take lock": how do I express what the "read" is? Taking a value from mem -> reg is hard to express.
+- Spec language is hard to define in general. "Rely that x goes to some power of 2" is hard (expressed currently as X goes to 2 ^ ???). "Rely that X goes to some secret value" is *harder*.
+
+- Compilers may optimise in a way that reintroduces concrete values. I.e. "write 0 to lock" -> `str R1 [R0]` -> `locked(R1)`. But what about `str wzr [R0]`? This appears in-code as "Mem.set ( R0 , 0000000... )". Need to generate predicates for all "RHS of mem.set's" including immediates?
+
+# Future Work
+- Combine with BinCaml pipeline
+    - Integrate Rob's pipeline semantics
+    - Identify reordering on a sub-instruction level: instructions can reorder (pipelining) or memory operations can reorder (caching, dispatching)
+
+- Custom sliding-window to discern reorderable pairs instead of datalog
+    - Configurable pipeline length? Configurable cache behaviour?
+    - See above: consider sub-instruction reordering behaviours?
+    - Avoid datalog quadratic blowup when adding more rules (e.g. x;y -> before(x,y) but x;y;z -> before(x,y);before(y,z);before(x,z))
+
+- Nick's concept
+    - Integrate wp / rg verification with the tool (sort of)
+    - Inject rely/guar calls between all instructions
+    - do WP pass to collect "required preconditions"
+    - Start in a pre-state where these are true
+
+Suggested approach:
+- Intake bincaml IR. Side quest: instruction address mappings (or custom non-BASIL frontend) for bincaml?
+
+- Develop mapping between Rob's pipeline semantics / herding cats and bincaml IR statements/expressions
+    - Side quest: some reordering is instruction-level (fetch/decode pipelining) and some is microarch-level (writing, caching, dispatch).
+      It would be interesting to look at which approaches are more precise/scalable.
+      Developing a good way to deal with this & testing it against a real ARM processor could be cool? possibly a paper?
+
+- Do sliding-window analysis system over IR w/r/t above mapping
+    - possibly another paper? "analysis tool that is able to highlight reorderable instructions based on verified pipeline semantics"
+    - Side quest: a good way of modelling (extensive) caches? e.g. L1/L2/L3 -- configure by cache line size? Eviction?
+      Depending on which CPU the code runs on?
+    - Could use a RISC-V verilog implementation for full-fidelity modelling
+    - following this line of thinking, could reach out to ARM(?), research opportunities w/r/t use of their verilog models
+
+- Could rely on / augment bincaml infrastructure for WP pass
+    - Side quest: boogie backend (or other backend) for bincaml (this is already being worked on IIRC?)
+    - bincaml has to turn things into assertions anyway, so re-use this info, static analysis passes, etc
+    - basically re-use everything that bincaml does, but on top of inserting assertions, do WP passes to determine the actual preconditions
+
+- Possibly retain state-splitting approach for more detailed error summaries
+    - All relevant predicates that *aren't* already provided by the WP pass
+    - e.g. secret write: rely: secret(x) ==> locked(y) | guar: secret(x) isn't printed
+      may still need to partition state space by whether or not Y is locked
+      Would produce better output if so: "this fails when Y is not locked but succeeds when it is locked"
+    - The goal is to eliminate "I can't prove X because I don't know Y".
+      The solver should always know Y *or* ~Y, in order to be able to tell the user which specific cases are problematic.
+
+- Dispatch problem to CVC5 as this tool does
+    - The solver stuff that `rif` does is pretty watertight; it's the setup beforehand that could be massively improved
