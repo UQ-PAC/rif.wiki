@@ -5,31 +5,31 @@ Managing the intake of a binary file.
 The IR and basic utilities.
 
 ```ml
-type var = Register of string | PC | SP | PSTATE
+type var = Memory of var | Add of var * int64 | Register of int | PC | SP | PSTATE
 ```
-The type for "Things that this instruction touches".
-Future improvement: this doesn't handle the stack-pointer well. This type should really be something like
+This enables us to handle memory-at-SP+8 (a common pattern) as a single variable.
+In theory it should probably be some sort of nested type
 ```ml
-type var = Add of var * int64 | Memory of var | Register of int | PC | SP | PSTATE
+type register = Register of int | PC | SP | PSTATE
+type var = Deref of register * int64 | Access of register
 ```
-This would enable us to handle memory-at-SP+8 (a common pattern) as a single variable, without the current hacks we have to resort to.
+as this would make it intrinsic to the type that you can't have "R0+1" as a top-level variable, but it would also require more pattern matching most of the time in order to get through
+inner layers.
 
 ```ml
 type instruction = {
   read : var list;
   write : var list;
-  load : var list;
-  store : var list;
   fence : bool;
 
   semantics : ASLp stmt list;
-
   readable : string;
+
   block : string;
   index : int;
 }
 ```
-The type for one lifted instruction. Read/write/load/store are all for particular accesses of variables. In conjunction with the above suggested change to the `var` type, this could be condensed down to just read and write, with read of a `Memory` var being the "load"s and write of a `Memory` var being the stores.
+The type for one lifted instruction. Read/write are all for particular accesses of variables. Loads and stores are considered to be reads and writes where the top-level 'var' is a Memory (see above).
 
 ```ml
 type edge = Linear | Branch | Entry
