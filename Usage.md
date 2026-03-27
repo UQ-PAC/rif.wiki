@@ -100,7 +100,7 @@ spec = '(' body ')'
      | '(' var "->" body ')'
 ```
 
-Some example specifications are:
+### Examples
 
 A rely spec that x and y are unchanged:
 ```ocaml
