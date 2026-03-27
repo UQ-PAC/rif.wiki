@@ -1,6 +1,6 @@
 The solver is the "most interesting" component of `rif`.
 
-The solver has a custom internal "state" type. This is a record:
+The solver has a custom internal `state` type. This is a record:
 
 ```ocaml
 module S = Map.Make (String)
@@ -23,6 +23,13 @@ The idea is:
 
 Chaining them together lets you express stuff like
 ```ocaml
+(* Feed the IR instruction into a translator and then partially apply it *)
+let instruction_one = i1 |> SolverInst.translate tm |> SolverState.apply_inst tm solver sort in
+
+(* imagine everything else is defined here *)
+...
+
+(* Chain together a bunch of `state -> state` functions in order to get your final state. *)
 let final_state = initial_state |> rely |> instruction_one |> rely |> instruction_two |> rely
 ```
 which is very nice and convenient.
@@ -46,7 +53,8 @@ but it is necessary to get around a behaviour in CVC5.
 
 Effectively, if we tell CVC5 "There exists x and f such that f(x) is true", it treats this primarily as a constraint on `x`, not a constraint on `f`. So it thinks X is the special value for which F is true, not that f is the function that is true for `x`. Which means "f(x) is true for all x" doesn't actually make a function that's always true, it just constrains X in a totally meaningless way.
 
-This is a fairly annoying limitation of cvc5.
+This is a fairly annoying limitation of cvc5. We get around this by implementing the predicates as a full lookup from term name to predicate name to boolean.
+So, whenever we execute code where e.g. `str r0, [r1]`, the code also does a corresponding replacement where every predicate for `R0` overwrites every predicate for `MR1`.
 
 # Constraints vs Asserts
 The only really-core problem with the solver as it currently stands is that there's no ability to express "things that must be true always" without this modifying the actual problem.
@@ -55,4 +63,4 @@ CVC5 has assertions but they don't work in SyGuS mode.
 
 It is probably possible to express the problem in just the right way that this doesn't matter. Something along the lines of how
 we need to show that for all out-of-order execution there exists a corresponding in-order execution.
-This may already be expressed correctly but I haven't thought too hard about it.
+This may actually already be expressed correctly but I haven't thought too hard about it.
