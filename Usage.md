@@ -64,28 +64,29 @@ space = ' '
 
 true = "true" | "True"
 false = "false" | "False"
+nondeterminism = "???"      # Represents "Some new unbound value"
 
 var = word+
 whitespace = space*
 
-kind = "=="
-     | "!="
-     | "~"
-     | "!"
-     | "&&"
-     | "||"
-     | "==>"
-     | "^"
-     | "?"
-     | "+"
-     | "*"
-     | "&"
-     | "-"
-     | "/"
-     | "<"
-     | ">"
-     | "<="
-     | ">="
+kind = "=="     # Equality
+     | "!="     # Inequality
+     | "~"      # Negation
+     | "!"      # Also negation
+     | "&&"     # Boolean and
+     | "||"     # Boolean or
+     | "==>"    # Boolean implies
+     | "^"      # Boolean xor
+     | "?"      # if-then-else
+     | "+"      # Integer addition
+     | "*"      # Integer multiplication
+     | "&"      # Integer bitwise and
+     | "-"      # Integer subtraction (must have bitwidth specified)
+     | "/"      # Integer division
+     | "<"      # Less-than
+     | ">"      # Greater-than
+     | "<="     # Less-than-equal
+     | ">="     # Greater-than-equal
 
 inner = '(' body ')' whitespace
 
@@ -93,7 +94,7 @@ body = var '(' var prime? ')'
      | digit+
      | true
      | false
-     | "???"
+     | nondeterminism
      | '(' kind whitespace inner+ ')'
 
 spec = '(' body ')'
