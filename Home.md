@@ -73,7 +73,7 @@ Suggested approach:
 
 - Possibly retain state-splitting approach for more detailed error summaries
     - All relevant predicates that *aren't* already provided by the WP pass
-    - e.g. secret write: rely: secret(x) ==> locked(y) | guar: secret(x) isn't printed
+    - e.g. secret write: rely: `secret(x) ==> locked(y)` | guar: `secret(x) ==> x isn't printed`
       may still need to partition state space by whether or not Y is locked
       Would produce better output if so: "this fails when Y is not locked but succeeds when it is locked"
     - The goal is to eliminate "I can't prove X because I don't know Y".

@@ -35,7 +35,8 @@ let final_state = initial_state |> rely |> instruction_one |> rely |> instructio
 which is very nice and convenient.
 
 # Other state applications
-The state has different behaviour for specification and instructions. E.g. Getting `None` in an instruction is a failure, because the instruction is trying to find a term that the state doesn't have (which should be impossible).
+The state has different behaviour for specification and instructions. E.g. Getting `None` in an instruction is a failure, because the instruction is trying to find a term that the state doesn't have (which should be impossible). This made sense at the time but should be made more explicit.
+
 However, getting `None` in a specification indicates that the solver should create a new arbitrary variable. This allows expressing stuff like "If the lock is locked, nothing happens, otherwise, X goes to some arbitrary unknown value".
 
 There's also a specific extra state behaviour which is the ability to express predicates over two states. This allows stuff like
@@ -53,8 +54,10 @@ but it is necessary to get around a behaviour in CVC5.
 
 Effectively, if we tell CVC5 "There exists x and f such that f(x) is true", it treats this primarily as a constraint on `x`, not a constraint on `f`. So it thinks X is the special value for which F is true, not that f is the function that is true for `x`. Which means "f(x) is true for all x" doesn't actually make a function that's always true, it just constrains X in a totally meaningless way.
 
+Essentially, if "f(x)" is true for all x, then "f(x) is *not* true for all *y*", because the assumption isn't that "f" is always true.
+
 This is a fairly annoying limitation of cvc5. We get around this by implementing the predicates as a full lookup from term name to predicate name to boolean.
-So, whenever we execute code where e.g. `str r0, [r1]`, the code also does a corresponding replacement where every predicate for `R0` overwrites every predicate for `MR1`.
+So, whenever we execute code where e.g. `str r0, [r1]`, the code also does a corresponding replacement where every predicate for `R0` overwrites every predicate for `MR1`. This way we don't actually inject any "secret(x) is true" assumptions into the model, because they don't work as you'd expect.
 
 # Constraints vs Asserts
 The only really-core problem with the solver as it currently stands is that there's no ability to express "things that must be true always" without this modifying the actual problem.
