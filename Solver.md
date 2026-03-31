@@ -57,7 +57,7 @@ Effectively, if we tell CVC5 "There exists x and f such that f(x) is true", it t
 Essentially, if "f(x)" is true for all x, then "f(x) is *not* true for all *y*", because the assumption isn't that "f" is always true.
 
 This is a fairly annoying limitation of cvc5. We get around this by implementing the predicates as a full lookup from term name to predicate name to boolean.
-So, whenever we execute code where e.g. `str r0, [r1]`, the code also does a corresponding replacement where every predicate for `R0` overwrites every predicate for `MR1`. This way we don't actually inject any "secret(x) is true" assumptions into the model, because they don't work as you'd expect.
+So, whenever we execute code where e.g. `str r0, [r1]` (storing the value r0 into memory at r1), the code also does a corresponding replacement where every predicate for `R0` overwrites every predicate for `MR1`. This way we don't actually inject any "secret(x) is true" assumptions into the model, because they don't work as you'd expect.
 
 # Constraints vs Asserts
 The only really-core problem with the solver as it currently stands is that there's no ability to express "things that must be true always" without this modifying the actual problem.

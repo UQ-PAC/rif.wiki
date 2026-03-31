@@ -32,7 +32,7 @@ type instruction = {
 The type for one lifted instruction. Read/write are all for particular accesses of variables. Loads and stores are considered to be reads and writes where the top-level 'var' is a Memory (see above).
 
 ```ml
-type edge = Linear | Branch | Entry
+type edge = Linear | Branch
 type block = {
   name : string;
   offset : int;
@@ -41,7 +41,7 @@ type block = {
 }
 type blocks = block (Map.s with type key = string).t;
 ```
-The type for the control-flow-graph of the function under investigation. Blocks have edges to other blocks, a base64 uuid 'name', and an offset. The offset is useful for working out the absolute address of an instruction within the binary (for human-readable output).
+The type for the control-flow-graph of the function under investigation. A block is a series of sequential (except for reordering...) instructions. Blocks have edges to other blocks, a base64 uuid 'name', and an offset. The offset is useful for working out the absolute address of an instruction within the binary (for human-readable output).
 
 ### lifter_elf.ml
 GTIRB input. Reads through GTIRB files to find all basic blocks from the desired function.

@@ -110,7 +110,7 @@ A rely spec that x and y are unchanged:
 
 A rely spec that x and y could be arbitrarily modified:
 ```ocaml
-(x -> (???)); (y -> (???))
+(x -> ???); (y -> ???)
 ```
 
 A rely spec where x is some lock variable, and if it is taken ("locked"), nothing changes, but otherwise, anything can happen:
@@ -120,10 +120,10 @@ A rely spec where x is some lock variable, and if it is taken ("locked"), nothin
 
 A guarantee spec that x and y are unmodified:
 ```ocaml
-(== ((x)) ((x'))); (== ((y)) ((y')))
+((== ((x)) ((x')))); ((== ((y)) ((y'))))
 ```
 
 A rough gurarantee for the writer of `secret_write`:
 ```ocaml
-(==> (locked(x')) (secret(y')))
+((==> (locked(x')) (secret(y'))))
 ```
