@@ -43,7 +43,7 @@ However, getting `None` in a specification indicates that the solver should crea
 It would be wise to not overload option types like this in the future.
 
 ## Guarantees
-Sometimes it's hard to express the requirements of a guarantee as a function (purely from a syntactic perspective - how do you express something like "X goes to some arbitrary value but is still locked"?). So we have the ability to not just do state transitions as functions, but also inject
+Sometimes it's hard to express the requirements of a guarantee as a function (purely from a syntactic perspective - how do you express something like "X goes to some arbitrary value but is still locked"? It's much easier to just add the constraint that `x` is locked, without any other constraints on its value.). So we have the ability to not just do state transitions as functions, but also inject
 constraints over an existing state transition.
 
 This is only really useful for guarantees, but we have the ability to partially-evaluate a set of "constraints" down to a function with type `(state -> state) -> state -> state`: it takes a state function and produces a state function, except it also injects constraints over the top.
