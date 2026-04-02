@@ -53,7 +53,7 @@ let guarantee_over : ((state -> state) -> state -> state) = SolverState.assert_o
 
 let final_state = initial_state |> rely |> guarantee_over instruction_one |> rely |> ...
 ```
-and in this snippet of code, what we're expressing is that we transition states in the same way as above, but when we transition from `s1` to `s2`, we also apply the constraints from the guarantee between these two states.
+and in this snippet of code, what we're expressing is that we transition states in the same way as above, but when we transition from `s1` to `s2`, we also apply the constraints from the guarantee between these two states. The set of states produced by `guarantee_over instruction_one` is the set of states that satisfy *both* the behaviour of the `guarantee` and the behaviour of `instruction_one`.
 
 # Predicates
 Note also that the state predicates are actually "evaluated" in ocaml code, not passed down to the solver.
